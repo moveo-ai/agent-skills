@@ -21,7 +21,7 @@ Build one workflow for each flow. A menu with a sales flow and a support flow is
 2. Give each intent 10 to 20 varied training expressions in the agent's language. Include short, long, polite, angry and misspelled forms.
 3. Collect facts with requisites on one node. Each requisite has `save_as`, a question, and a `validation_guideline`. The runtime asks, validates and asks again. Do not add nodes for retries.
 4. Branch with conditions. Put deterministic rules first, guideline rules second, and `else` last. The first branch that matches wins.
-5. Call a webhook only after the requisites it needs are filled. Get the `webhook_id` from `moveo_list_agent_webhooks`. If the webhook does not exist yet, create it with `moveo_create_agent_webhook` and test it with `moveo_test_agent_webhook`.
+5. Call a webhook only after the requisites it needs are filled. Get the `webhook_id` from `moveo_list_agent_webhooks`. If the webhook does not exist yet, create and test it with the `connect-tools` skill.
 6. For a menu, put the buttons in a requisite and branch on the option `text`, not the `label`. A text action with buttons followed by a jump does not wait for the click. The guide pattern `menu_that_waits` shows the shape.
 
 ## Change
