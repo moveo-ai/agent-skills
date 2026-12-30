@@ -21,5 +21,21 @@
   "privacyPolicyUrl": "https://moveo.ai/privacy-policy",
   "supportUrl": "https://moveo.ai/support",
   "documentationUrl": "https://docs.moveo.ai",
-  "termsOfServiceUrl": "https://moveo.ai/terms-of-use"
+  "termsOfServiceUrl": "https://moveo.ai/terms-of-use",
+  "userConfig": {
+    "region": {
+      "type": "string",
+      "title": "Region",
+      "description": "The Moveo.AI region of your account: mcp.moveo.ai for Europe, mcp.us-central.moveo.ai for the US, mcp.sa-east.moveo.ai for Brazil",
+      "options": [
+        "mcp.moveo.ai",
+        "mcp.us-central.moveo.ai",
+        "mcp.sa-east.moveo.ai"
+      ],
+      "default": "mcp.moveo.ai"
+    }
+  },
+  "experimental": {
+    "evals": "./evals"
+  }
 }
