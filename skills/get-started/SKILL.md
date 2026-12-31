@@ -7,15 +7,17 @@ description: Connects Claude to a Moveo.AI account and routes the user to the ri
 
 Moveo.AI is a platform for conversational AI agents: agents answer customers over chat, voice and email, grounded in knowledge bases, routed by rules on an environment.
 
-This plugin connects to Moveo.AI through three MCP servers, one for each region. An account lives in exactly one region, and the user signs in only to that region's server:
+Moveo.AI has one MCP server for each region. An account lives in exactly one region, and the user signs in only to that region's server:
 
-| Server | Region | Host |
+| Region | Host | Codex server |
 |---|---|---|
-| `moveo` | Europe | `mcp.moveo.ai` |
-| `moveo-us` | US Central | `mcp.us-central.moveo.ai` |
-| `moveo-br` | Brazil | `mcp.sa-east.moveo.ai` |
+| Europe | `mcp.moveo.ai` | `moveo` |
+| US Central | `mcp.us-central.moveo.ai` | `moveo-us` |
+| Brazil | `mcp.sa-east.moveo.ai` | `moveo-br` |
 
-The tools are named `moveo_<verb>_<noun>` on every server, with a prefix for the server that depends on the client, for example `mcp__plugin_moveo_moveo-us__moveo_whoami`. The two servers the user does not use stay unauthenticated, which is normal. If the user added a Moveo server by hand before, the client may use that server instead, under its own name.
+In Claude Code, the plugin registers one server, `moveo`. Its host is the Region option of the plugin, and Europe is the default. In Codex, the plugin registers the three servers, and the two that the user does not use stay unauthenticated, which is normal.
+
+The tools are named `moveo_<verb>_<noun>`, with a prefix for the server that depends on the client, for example `mcp__plugin_moveo_moveo__moveo_whoami`. If the user added a Moveo server by hand before, the client may use that server instead, under its own name.
 
 ## 1. Confirm the connection
 
@@ -23,11 +25,11 @@ Call `moveo_whoami` on the server the user signed in to.
 
 - It returns an account: go to step 2.
 - No Moveo server is signed in, or the call fails with 401 or "needs authentication": the user has not signed in yet. If you do not know which region hosts their account, ask. Then give them the sign-in step for their client, below, and wait. Call `moveo_whoami` again when they are done.
-- Sign-in succeeds but the account list is empty or wrong: the user signed in to the wrong region. Tell them to sign in to the server of the region that hosts their account.
+- Sign-in succeeds but the account list is empty or wrong: the user signed in to the wrong region. Give them the sign-in step again with the region that hosts their account.
 
 Sign-in step for each client, with the server of the user's region:
 
-- Claude Code: run `/mcp`, select `plugin:moveo:moveo`, `plugin:moveo:moveo-us` or `plugin:moveo:moveo-br`, and sign in in the browser with the Moveo.AI login.
+- Claude Code: if the account is not in Europe, run `/plugin configure moveo@moveo`, set Region to the host of the region, and restart Claude Code. Then run `/mcp`, select `plugin:moveo:moveo`, and sign in in the browser with the Moveo.AI login.
 - Codex: run `codex mcp login moveo`, `codex mcp login moveo-us` or `codex mcp login moveo-br`.
 
 Use one region for the whole task: the server where `moveo_whoami` succeeded. If the user signed in to two regions, ask which one to use before the first call. Never mix servers in one task.

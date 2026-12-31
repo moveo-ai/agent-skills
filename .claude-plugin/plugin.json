@@ -34,8 +34,5 @@
       ],
       "default": "mcp.moveo.ai"
     }
-  },
-  "experimental": {
-    "evals": "./evals"
   }
 }
