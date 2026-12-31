@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.4.0](https://github.com/moveo-ai/agent-skills/compare/v0.3.0...v0.4.0) (2026-12-31)
+
+
+### Features
+
+* **plugin:** choose the region once [MOV-22677] ([#12](https://github.com/moveo-ai/agent-skills/issues/12)) ([68d77cc](https://github.com/moveo-ai/agent-skills/commit/68d77cc0288c53260e7932d3097d668199dd65c2))
+* **skills:** cover voice, insights, tools and simulations [MOV-22676] ([#11](https://github.com/moveo-ai/agent-skills/issues/11)) ([797b57e](https://github.com/moveo-ai/agent-skills/commit/797b57e3d509e9bee90bba972e0711936230e90b))
+
 ## [0.3.0](https://github.com/moveo-ai/agent-skills/compare/v0.2.0...v0.3.0) (2026-10-13)
 
 
