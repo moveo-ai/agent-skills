@@ -34,17 +34,27 @@ You need Claude Code v2.1.275 or later and a Moveo.AI login.
    ```
 
 2. Run `/reload-plugins`.
-3. Run `/mcp`, select the server of your region, and sign in with your Moveo.AI login in the browser. Sign in to one server only:
+3. If your account is not in Europe, run `/plugin configure moveo@moveo`, set Region, and restart Claude Code:
 
-   | Server | Region |
+   | Region | Account location |
    |---|---|
-   | `plugin:moveo:moveo` | Europe, `mcp.moveo.ai` |
-   | `plugin:moveo:moveo-us` | US Central, `mcp.us-central.moveo.ai` |
-   | `plugin:moveo:moveo-br` | Brazil, `mcp.sa-east.moveo.ai` |
+   | `mcp.moveo.ai` | Europe. This is the default |
+   | `mcp.us-central.moveo.ai` | US |
+   | `mcp.sa-east.moveo.ai` | Brazil |
 
-4. Ask Claude "what can I do with Moveo?" to confirm the connection.
+4. Run `/mcp`, select `plugin:moveo:moveo`, and sign in with your Moveo.AI login in the browser.
+5. Ask Claude "what can I do with Moveo?" to confirm the connection.
 
-The two other servers stay at "needs authentication". That is normal, and it does not affect the server you use. There is no API key to create or paste. Claude Code stores the sign-in token securely and refreshes it.
+There is no API key to create or paste. Claude Code stores the sign-in token securely and refreshes it.
+
+The plugin connects to one region. If you change Region, sign in again in `/mcp`.
+
+### Update from 0.3.0 or earlier
+
+Earlier versions registered three servers: `moveo`, `moveo-us` and `moveo-br`. Now the plugin registers `moveo` only.
+
+- Europe: no action.
+- US or Brazil: set Region as in step 3, then sign in to `plugin:moveo:moveo`. The `moveo-us` and `moveo-br` servers no longer exist.
 
 ## Install in Codex
 
@@ -69,7 +79,7 @@ You need a Moveo.AI login.
 
 | Part | What it does |
 |---|---|
-| Moveo MCP servers | One server for each region, each with 108 tools over agents, guidelines, workflows, knowledge bases, simulations, insights, webhooks, MCP servers, speech, environments, channels and routing rules, plus 10 guided prompts. A login that reaches several accounts gets one more tool, which lists them |
+| Moveo MCP server | The server of your region, with 108 tools over agents, guidelines, workflows, knowledge bases, simulations, insights, webhooks, MCP servers, speech, environments, channels and routing rules, plus 10 guided prompts. A login that reaches several accounts gets one more tool, which lists them |
 | `get-started` skill | Confirms the sign-in, the region and the account, then routes you to the right workflow |
 | `build-agent` skill | Creates and changes agents: guidelines, workflows, models, languages, training, publish and rollback |
 | `knowledge-base` skill | Builds knowledge bases from websites, FAQs and files, and fixes wrong answers |
@@ -96,8 +106,10 @@ To update on every session start instead, open `/plugin`, go to Marketplaces, se
 |---|---|
 | Moveo tools are missing | Run `/reload-plugins`, then `/mcp` and sign in |
 | `/mcp` shows your own `moveo` server but not `plugin:moveo:moveo` | You added the same Moveo server by hand before. Claude Code keeps your server and hides the plugin copy. The plugin works with either. To use the plugin copy, run `claude mcp remove moveo` |
-| Sign-in works but no account or the wrong account appears | Your account is in another region. Sign in to the server of that region |
-| "needs authentication" after some days on the server you use | Run `/mcp`, select that server, and select Re-authenticate |
+| Sign-in works but no account or the wrong account appears | Your account is in another region. Run `/plugin configure moveo@moveo`, set Region, restart Claude Code, and sign in again. In Codex, sign in to the server of that region |
+| `plugin:moveo:moveo-us` or `plugin:moveo:moveo-br` is gone after an update | The plugin now has one server. Set Region, restart Claude Code, and sign in to `plugin:moveo:moveo` |
+| The plugin does not load and Claude Code reports an error in `userConfig` | Claude Code is older than v2.1.271. Run `claude update` |
+| "needs authentication" after some days | Run `/mcp`, select the server, and select Re-authenticate |
 | A channel type or an external knowledge source cannot be created | Claude creates web chat, browser voice, Twilio voice and Telnyx voice channels. WhatsApp and the other channels, and external knowledge sources, are available only in the Moveo.AI dashboard |
 
 <details>
@@ -107,7 +119,19 @@ To update on every session start instead, open `/plugin`, go to Marketplaces, se
 claude mcp add --transport http moveo https://mcp.moveo.ai/mcp
 ```
 
-Then run `/mcp` and sign in. For US Central or Brazil, use `mcp.us-central.moveo.ai` or `mcp.sa-east.moveo.ai` in place of `mcp.moveo.ai`.
+Then run `/mcp` and sign in. For the US or Brazil, use `mcp.us-central.moveo.ai` or `mcp.sa-east.moveo.ai` in place of `mcp.moveo.ai`.
+
+The server offers about 100 tools. To load fewer, add `?surface=` to the URL, for example `https://mcp.moveo.ai/mcp?surface=knowledge`:
+
+| Surface | Tools for |
+|---|---|
+| `full` | Everything. This is the default |
+| `authoring` | Agents, workflows, knowledge bases, simulations and transcripts |
+| `operations` | Environments, channels, routing rules, webhooks, audit and transcripts |
+| `knowledge` | Knowledge bases, sources and documents |
+| `simulations` | Agents, simulations and transcripts |
+
+The skills expect `full`. With a smaller surface, a skill cannot do a step whose tool is absent.
 
 </details>
 
@@ -116,6 +140,11 @@ Then run `/mcp` and sign in. For US Central or Brazil, use `mcp.us-central.moveo
 1. Load your checkout for one session: `claude --plugin-dir .`
 2. Validate the manifests: `claude plugin validate . --strict`
 3. Run the local checks: `./scripts/check-versions.sh` and `./scripts/check-vocabulary.sh`
+4. Run the evals: `claude plugin eval . --no-publish`
+
+The evals in `evals/` are a smoke test of two cases against a mock Moveo.AI server. They call the model with your credentials. One run costs less than 1 USD. CI does not run them. To iterate at lower cost, add `--runs 1 --ablation none`.
+
+Claude Code reads `.mcp.json` and the `userConfig` values in `.claude-plugin/plugin.json`. Codex has no such values, so it reads `.codex-mcp.json`, which lists the three regions.
 
 Commit messages follow Conventional Commits. release-please opens the release pull request, sets `version` in `plugin.json`, and writes the changelog.
 
@@ -123,7 +152,7 @@ Commit messages follow Conventional Commits. release-please opens the release pu
 
 The plugin contains no credentials, no hooks and no compiled code. It does two things:
 
-1. It declares the three Moveo.AI MCP servers (`mcp.moveo.ai`, `mcp.us-central.moveo.ai` and `mcp.sa-east.moveo.ai`), which Claude Code or Codex reach over HTTPS. A server acts with the permissions of the Moveo.AI user who signs in to it. The plugin sends data to no other destination.
+1. It declares the Moveo.AI MCP servers (`mcp.moveo.ai`, `mcp.us-central.moveo.ai` and `mcp.sa-east.moveo.ai`), which Claude Code or Codex reach over HTTPS. In Claude Code, Region accepts these three hosts only. A server acts with the permissions of the Moveo.AI user who signs in to it. The plugin sends data to no other destination.
 2. It adds seven skills, which are Markdown instructions for Claude.
 
 The plugin declares the header `X-Moveo-MCP-Client: moveo-plugin` on each server, so Moveo.AI can count how many sessions come from the plugin. Claude Code sends it with every request. The header holds no user or account data.
