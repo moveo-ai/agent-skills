@@ -79,13 +79,16 @@ You need a Moveo.AI login.
 
 | Part | What it does |
 |---|---|
-| Moveo MCP server | The server of your region, with about 100 tools over agents, guidelines, workflows, knowledge bases, simulations, environments, channels and routing rules, plus 10 guided prompts |
+| Moveo MCP server | The server of your region, with 108 tools over agents, guidelines, workflows, knowledge bases, simulations, insights, webhooks, MCP servers, speech, environments, channels and routing rules, plus 10 guided prompts. A login that reaches several accounts gets one more tool, which lists them |
 | `get-started` skill | Confirms the sign-in, the region and the account, then routes you to the right workflow |
-| `build-agent` skill | Creates and changes agents: guidelines, workflows, training, publish and rollback |
+| `build-agent` skill | Creates and changes agents: guidelines, workflows, models, languages, training, publish and rollback |
 | `knowledge-base` skill | Builds knowledge bases from websites, FAQs and files, and fixes wrong answers |
-| `test-agent` skill | Runs quick tests and simulations, and debugs customer conversations |
+| `connect-tools` skill | Connects an agent to APIs and MCP servers: webhooks, tool selection and authentication before a tool runs |
+| `voice-agent` skill | Sets up voice: Twilio, Telnyx and browser voice channels, and the speech-to-text and text-to-speech providers for each language |
+| `insights` skill | Defines and tests the values that an agent extracts from conversations |
+| `test-agent` skill | Runs quick tests and simulations, compares runs, audits an environment, and debugs customer conversations |
 
-Every change goes to a draft first. Customers see nothing until you publish. The skills tell Claude to name the account and the resource and to wait for your yes before any publish, rollback or delete. The servers also mark every tool that changes data as destructive. On claude.ai, that mark makes Claude ask before each such call. In Claude Code, your permission settings decide: if you allow the Moveo write tools without a prompt, only the skills stand between a request and the change.
+Every change to an agent or a knowledge base goes to a draft first, and customers see it only after you publish. A change to an environment, a channel or a routing rule is live at once. The skills tell Claude to name the account and the resource and to wait for your yes before each of those live changes and before any publish, rollback or delete. The servers also mark every tool that changes data as destructive. On claude.ai, that mark makes Claude ask before each such call. In Claude Code, your permission settings decide: if you allow the Moveo write tools without a prompt, only the skills stand between a request and the change.
 
 ## Update
 
@@ -107,7 +110,7 @@ To update on every session start instead, open `/plugin`, go to Marketplaces, se
 | `plugin:moveo:moveo-us` or `plugin:moveo:moveo-br` is gone after an update | The plugin now has one server. Set Region, restart Claude Code, and sign in to `plugin:moveo:moveo` |
 | The plugin does not load and Claude Code reports an error in `userConfig` | Claude Code is older than v2.1.271. Run `claude update` |
 | "needs authentication" after some days | Run `/mcp`, select the server, and select Re-authenticate |
-| A channel type or an external knowledge source cannot be created | Some features are available only in the Moveo.AI dashboard. Claude tells you which ones |
+| A channel type or an external knowledge source cannot be created | Claude creates web chat, browser voice, Twilio voice and Telnyx voice channels. WhatsApp and the other channels, and external knowledge sources, are available only in the Moveo.AI dashboard |
 
 <details>
 <summary>Connect without the plugin</summary>
@@ -150,7 +153,7 @@ Commit messages follow Conventional Commits. release-please opens the release pu
 The plugin contains no credentials, no hooks and no compiled code. It does two things:
 
 1. It declares the Moveo.AI MCP servers (`mcp.moveo.ai`, `mcp.us-central.moveo.ai` and `mcp.sa-east.moveo.ai`), which Claude Code or Codex reach over HTTPS. In Claude Code, Region accepts these three hosts only. A server acts with the permissions of the Moveo.AI user who signs in to it. The plugin sends data to no other destination.
-2. It adds four skills, which are Markdown instructions for Claude.
+2. It adds seven skills, which are Markdown instructions for Claude.
 
 The plugin declares the header `X-Moveo-MCP-Client: moveo-plugin` on each server, so Moveo.AI can count how many sessions come from the plugin. Claude Code sends it with every request. The header holds no user or account data.
 
